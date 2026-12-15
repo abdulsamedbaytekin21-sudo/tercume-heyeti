@@ -1,3 +1,5 @@
+> Ortak kayıt kapalı (15.12): Supabase projesi hareketsizlikten duraklatılmış; panel güncellenmiyor. Yeniden başlatılması gerekiyor.
+
 ## Sizden beklenen
 1. Vektörleme için Gemini API anahtarı (hazır olduğunda söyleyin, güvenli form açılacak).
 
