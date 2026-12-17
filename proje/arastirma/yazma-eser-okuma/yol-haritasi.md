@@ -12,6 +12,19 @@ açık kaynaklarla ve kendi imkânlarımızla çalışılacak.
 - **Claude:** betikler, ölçüm kodu, veri dönüştürme, eğitim ayarları, belgeler.
 - **Siz:** Mac'te çalıştırma, sayfa seçimi, transkripsiyonları doğrulama.
 
+## Kısa plan
+
+0. **Hazırlık:** Kraken'i Mac'e kur, bir sayfada dene, Mac'te eğitim çalışıyor mu test et.
+1. **Test seti:** Her hat türünden 50–100 satır. Eğitimde hiç kullanılmaz.
+2. **Modelleri ölç:** Kraken 7.1 temel modelleri, OpenITI matbu, Muharaf, htr-ottoman.
+   Karşılaştırma için Azra, CHURRO, HAFITH. Çıktı: hat × model başarı tablosu.
+3. **Satır bulma:** Kraken'in satır bulma modelini derkenarlı sayfalarla dene, gerekirse eğit.
+4. **İlk hatta ince ayar:** En iyi çıkan modeli MAKHZAN / Muharaf / AraMS-28k ve kendi satırlarımızla eğit.
+   Hedef %10'un altında hata.
+5. **Hat sınıflandırıcı:** Sayfanın hattını tanıyıp doğru modele gönderen küçük bir model.
+6. **Prototip:** Çevrimdışı demo. Görüntü girer; hat tanınır, satırlar bulunur ve okunur; her satıra güven puanı verilir.
+7. **Kurumla görüşme:** Demo ve ölçüm tablosuyla. Kalan hatlar kurumla ve scriptott ile sırayla ele alınır.
+
 ---
 
 ## Aşama 0: Hazırlık
