@@ -75,6 +75,41 @@ Siyakat gibi az verili ve zor hatlar en sona kalır.
 
 ---
 
+## İnce ayar yapılacak açık kaynak modeller (aday liste; kesin seçim Aşama 2 ölçümünden sonra)
+
+Ana yol Kraken: ekran kartı olmadan çalışıyor, kendi verimizle eğitilebiliyor, eScriptorium'daki düzeltme
+döngüsüne bağlanıyor ve Apache-2.0 lisanslı.
+
+**Satır okuma (ana model), ince ayar adayları:**
+
+| Model | Ne | Lisans | Rolü |
+|---|---|---|---|
+| Kraken 7.1 PP-OCRv6 temel modelleri (small / medium) | Çok dilli, tarihî malzeme için. Osmanlıcada %5,9–10,7 CER bildiriliyor; ölçülen metnin basılı mı el yazısı mı olduğu belirsiz | Doğrulanacak | 1. aday |
+| OpenITI Arap harfli matbu temel modeli | Arapça, Farsça, Osmanlıca, Urduca basılı satırlarla eğitilmiş | CC0 | En çok denenmiş başlangıç noktası (htr-ottoman, RikaOCR bunun üzerine kurulu) |
+| Muharaf Kraken modeli (Zenodo 14295489) | Arapça el yazması, ağırlıkla rik'a | CC BY-NC-SA | Arapça rik'a başlangıcı |
+| htr-ottoman (Zenodo 10.5281/zenodo.23502722) | Osmanlıca nesih el yazması, MAKHZAN ile ince ayarlı | CC BY-NC-SA | Osmanlıca nesih başlangıcı |
+
+**Satır bulma:** Kraken'in varsayılan satır bulma modeli (blla), kendi derkenarlı sayfalarımızla ince ayar.
+Muharaf'ın satır bulma modeli (Zenodo 14295555) yedek aday.
+
+**Yalnızca karşılaştırma ve ikinci görüş için ölçülecekler** (ana model olmaz: uydurma eğilimi var, yavaşlar,
+eğitimleri ekran kartı ister):
+- Azra 1-Mini 0.8B (Osmanlıca, Apache-2.0, GGUF sürümü var)
+- CHURRO-3B (tarihî belgeler için görüntü-dil modeli)
+- HAFITH (Arapça yazma, Apache-2.0)
+
+**Hat türü sınıflandırıcı:** Küçük, genel amaçlı bir görüntü sınıflandırma modeli, hat etiketli sayfalarla eğitilir.
+
+**Eğitim verisi:**
+- OpenITI MAKHZAN: Osmanlıca, birçok hat türü.
+- Muharaf ve AraMS-28k: Arapça nesih ve rik'a.
+- Kendi düzelttiğimiz satırlar.
+
+**Lisans notu:** NC-SA verilerle eğitilen model de NC-SA olur. Ticari olmayan bu proje ve kuruma ücretsiz
+verilmesi için uygun, ama model aynı lisansla açık paylaşılmalı.
+
+---
+
 ## Şu anki durum
 - [x] Araştırma (rapor.md ve notlar/)
 - [ ] Aşama 0: Hazırlık
