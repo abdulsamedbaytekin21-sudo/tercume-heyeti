@@ -10,6 +10,6 @@ Başlıklar (notlar `notlar/` altında, bittikçe eklenir):
 - Osmanlıca özelinde yapılmış çalışmalar
 - Benzer projeler ve M2 Mac'te çalıştırma
 
-Sonuç raporu: `rapor.md` (hazır olunca).
+Sonuç raporu: `rapor.md`.
 
 Ön bulgu: Waraqa (basılı Arapça kitaplar için OCR) yazma eserde zayıf; geliştiricisi de bunu belirtiyor.
