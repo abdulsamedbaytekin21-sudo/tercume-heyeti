@@ -97,10 +97,11 @@ döngüsüne bağlanıyor ve Apache-2.0 lisanslı.
 
 | Model | Ne | Lisans | Rolü |
 |---|---|---|---|
-| Kraken 7.1 PP-OCRv6 temel modelleri (small / medium) | Çok dilli, tarihî malzeme için. Osmanlıcada %5,9–10,7 CER bildiriliyor; ölçülen metnin basılı mı el yazısı mı olduğu belirsiz | Doğrulanacak | 1. aday |
+| Kraken 7.1 PP-OCRv6 temel modelleri (small / medium; HF: small-models-for-glam/kraken-ppocrv6-medium) | Çok dilli (Arapça, Farsça, Osmanlıca dahil), el yazısı ve basılı. Osmanlıcada %5,9–10,7 CER bildiriliyor; ölçülen metnin türü belirsiz | Apache-2.0 | 1. aday |
 | OpenITI Arap harfli matbu temel modeli | Arapça, Farsça, Osmanlıca, Urduca basılı satırlarla eğitilmiş | CC0 | En çok denenmiş başlangıç noktası (htr-ottoman, RikaOCR bunun üzerine kurulu) |
 | Muharaf Kraken modeli (Zenodo 14295489) | Arapça el yazması, ağırlıkla rik'a | CC BY-NC-SA | Arapça rik'a başlangıcı |
 | htr-ottoman (Zenodo 10.5281/zenodo.23502722) | Osmanlıca nesih el yazması, MAKHZAN ile ince ayarlı | CC BY-NC-SA | Osmanlıca nesih başlangıcı |
+| Phoenix (HF: factlogic/phoenix-arabic-manuscript-htr) | Arapça yazma için Kraken modeli, ~5M parametre; kendi testlerinde %10,7–17,9 CER | CC BY-NC-SA 2.0 | Arapça yazma başlangıcı |
 
 **Satır bulma:** Kraken'in varsayılan satır bulma modeli (blla), kendi derkenarlı sayfalarımızla ince ayar.
 Muharaf'ın satır bulma modeli (Zenodo 14295555) yedek aday.
@@ -122,6 +123,29 @@ eğitimleri ekran kartı ister):
 verilmesi için uygun, ama model aynı lisansla açık paylaşılmalı.
 
 ---
+
+## İlk hat: Arapça nesih
+
+Gerekçe:
+- Ekberî eserler Arapça ve yazmalarının çoğu nesih.
+- Türkiye'deki yazma koleksiyonlarında en yaygın hat.
+- En çok açık veri bu hatta var: AraMS-28k, Muharaf.
+- Tahkikli neşirleri var, yani neşir metnini yazma satırlarıyla eşleştirme yolu kullanılabilir.
+
+Sıradaki hatlar:
+- Osmanlıca nesih: aynı hat, aynı temel model üzerine MAKHZAN verisiyle eklenir.
+- Ardından talik, rik'a, divanî.
+
+## Veri ve model kaynakları (bulut makinesinden erişim)
+
+- Hugging Face'ten iniyor:
+  - AraMS-28k-HTR (Kraken'e hazır satırlar)
+  - OttomanNLP/OpenITI-MAKHZAN-Ottoman-Lines
+  - aamijar/muharaf-public
+  - Kraken PP-OCRv6 temel modelleri
+  - Phoenix
+- Zenodo bu makineden gelen istekleri "olağandışı trafik" diye reddediyor. Zenodo'daki modeller
+  (htr-ottoman, OpenITI, Muharaf Kraken modeli) Mac'ten indirilecek ya da Hugging Face kopyaları kullanılacak.
 
 ## Şu anki durum
 - [x] Araştırma (rapor.md ve notlar/)
