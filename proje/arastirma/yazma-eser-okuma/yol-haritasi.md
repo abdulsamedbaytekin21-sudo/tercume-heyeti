@@ -125,4 +125,4 @@ verilmesi için uygun, ama model aynı lisansla açık paylaşılmalı.
 
 ## Şu anki durum
 - [x] Araştırma (rapor.md ve notlar/)
-- [ ] Aşama 0: Hazırlık
+- [ ] Aşama 0: Hazırlık. Rehber hazır (`asama-0-kurulum.md`), Mac'te uygulanmayı bekliyor.
