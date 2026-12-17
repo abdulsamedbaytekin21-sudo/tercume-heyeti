@@ -13,3 +13,8 @@ Başlıklar (notlar `notlar/` altında, bittikçe eklenir):
 Sonuç raporu: `rapor.md`.
 
 Ön bulgu: Waraqa (basılı Arapça kitaplar için OCR) yazma eserde zayıf; geliştiricisi de bunu belirtiyor.
+
+## Okuma kontrolü (Osmanlıca bilen okuyucu için)
+
+- `olcum/Osmanlica-yazma-okuma-kontrolu.pdf`: 95 satır, Kraken ve Fable okuması alt alta, işaretleme kutulu (yazdırılabilir).
+- Canlı işaretleme sayfası (Claude sayfası): okuyucu her satırda Kraken / Fable / İkisi de / Hiçbiri seçer, düzeltme yazar; işaretler ortak kayda düşer. Sayfa kodu: `betikler/canli-sayfa/`.

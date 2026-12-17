@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Osmanlıca yazma okuma kontrolü</title>
+<meta name="claude:search" content="Osmanlıca yazma eserlerden kesilmiş satırların iki yapay zekâ okumasını (Kraken ve Fable) karşılaştırıp işaretleme sayfası. Okuyucu her satır için hangi okumanın doğru olduğunu seçer, gerekirse doğru metni yazar; işaretler kaydedilir ve herkes ilerlemeyi canlı görür. Talik, nesih, nestalik ve rik'a hatlarında satır görüntüleri, iki okuma, güven ve uyum puanları gösterilir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#e9edf1);--soft:light-dark(#5b6670,#9aa6b1);--line:light-dark(#dde2e7,#2a3138);--card:light-dark(#ffffff,#161c22);--band:light-dark(#f3f5f7,#141a20);--y:#ffd84a;--ok:light-dark(#1b7f3b,#5fd38a);--bad:light-dark(#c62828,#ff7b7b);--mid:light-dark(#9a6b00,#ffd84a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+header{background:#101418;color:#f3f5f7;padding:22px 16px 18px}
+.w{max-width:1000px;margin:0 auto}
+h1{font-size:clamp(26px,4.5vw,40px);line-height:1.05;margin:0 0 8px;font-weight:800}
+header p{margin:0;color:#c3ccd4;max-width:68ch;font-size:15px}
+.big{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-end;margin-top:16px}
+.big .n{font-size:44px;font-weight:800;line-height:1;background:var(--y);color:#101418;padding:4px 10px;border-radius:4px}
+.big .of{color:#c3ccd4;font-size:15px}
+.bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.bars div{font-size:13px;color:#c3ccd4}.bars b{display:block;font-size:22px;color:#fff}
+.prog{height:8px;background:#2a3138;border-radius:4px;margin-top:14px;overflow:hidden}.prog i{display:block;height:100%;background:var(--y);width:0;transition:width .3s}
+#durum{margin-top:12px;font-size:14px;padding:8px 10px;border-radius:4px;background:#1d252d;color:#e9edf1}
+#durum.uyari{background:var(--y);color:#101418}
+nav{position:sticky;top:0;z-index:5;background:var(--band);border-bottom:1px solid var(--line);padding:8px 16px}
+nav .w{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+nav button,.sec button,.alt button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav label{display:flex;gap:6px;align-items:center;font-size:14px;margin-inline-start:auto}
+input[type=text],textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);padding:8px 10px}
+:focus-visible{outline:3px solid #3b6fd8;outline-offset:2px}
+main{padding:12px 16px 40px}
+h2{font-size:22px;margin:26px 0 8px;line-height:1.2}
+h2 small{display:block;font-size:14px;color:var(--soft);font-weight:500}
+.s{border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0;background:var(--card)}
+.s.isaretli{border-color:var(--soft)}
+.ust{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;color:var(--soft)}
+.ust b{color:var(--ink);font-size:14px}
+.p{padding:1px 8px;border-radius:10px;font-size:12px;font-weight:700;border:1px solid currentColor}
+.p.y{color:var(--ok)}.p.o{color:var(--mid)}.p.d{color:var(--bad)}
+.resim{background:#fff;border-radius:4px;margin:8px 0;overflow-x:auto;text-align:center}
+.resim img{display:block;max-width:100%;height:auto;margin:0 auto}
+.ok{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 10px;align-items:baseline}
+.ok span{font-size:13px;color:var(--soft)}
+.ar{direction:rtl;font-family:"Noto Naskh Arabic",serif;font-size:21px;line-height:1.7;overflow-wrap:anywhere}
+.not{font-size:13px;color:var(--soft);margin-top:4px}
+.sec{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sec button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.duz{display:none;margin-top:8px}.duz.acik{display:block}
+.duz textarea{width:100%;direction:rtl;font-family:"Noto Naskh Arabic",serif;font-size:20px;min-height:58px}
+.duz label{font-size:13px;color:var(--soft)}
+.kim{font-size:12px;color:var(--soft);margin-top:6px;min-height:1em}
+.alt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+#kopyaBilgi{font-size:14px;color:var(--soft)}
+.bos{color:var(--soft);padding:20px 0}
+@media(max-width:600px){nav{position:static}.bars{grid-template-columns:repeat(2,minmax(0,1fr))}nav label{margin-inline-start:0}.ar{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>Bu satırları kim doğru okudu?</h1>
+<p>Dört Osmanlıca yazmadan kesilmiş satırlar. Her satırı iki yapay zekâ birbirinden habersiz okudu: <b>Kraken</b> (yazma okuma motoru) ve <b>Fable 5.2</b> (görüntü okuyan dil modeli). Her satır için doğru olanı seçin. İkisi de yanlışsa doğru metni Arap harfleriyle yazın; okuyamadığınız kelimeye [?] koyun.</p>
+<div class="big"><span class="n" id="sayi">0</span><span class="of">/ <span id="toplam"></span> satır işaretlendi</span></div>
+<div class="prog"><i id="cubuk"></i></div>
+<div class="bars">
+<div>Kraken doğru<b id="c-kraken">0</b></div><div>Fable doğru<b id="c-fable">0</b></div><div>İkisi de doğru<b id="c-ikisi">0</b></div><div>İkisi de yanlış<b id="c-hicbiri">0</b></div>
+</div>
+<div id="durum">Kayıt bağlantısı kuruluyor…</div>
+</div></header>
+<nav><div class="w" id="filtre">
+<button data-f="hepsi" aria-pressed="true">Hepsi</button>
+<span id="eserDug"></span>
+<button data-f="bos" aria-pressed="false">İşaretlenmemiş</button>
+<label for="ad">Adınız <input type="text" id="ad" size="10" autocomplete="name" placeholder="isteğe bağlı"></label>
+</div></nav>
+<main><div class="w">
+<div id="liste"></div>
+<div class="alt">
+<button id="kopya">Sonuçları kopyala</button>
+<span id="kopyaBilgi">Tüm işaretleri tablo olarak panoya kopyalar; e-postaya ya da mesaja yapıştırabilirsiniz.</span>
+</div>
+<p class="not">Puanlar: "Fable güveni", Fable'ın kendi okumasına verdiği puan (0–100). "Uyum", iki okumanın harf harf ne kadar örtüştüğü (hareke ve yazım farkları sayılmadı). Fable metninde [?] okunamayan, {…} tahmin edilen kelime demektir. Yazmalar McGill Üniversitesi Kütüphanesi'nin archive.org'daki dijital koleksiyonundan alındı.</p>
+</div></main>
+<script id="veri" type="application/json">__VERI__</script>
+<script type="module">
+{
+const V=JSON.parse(document.getElementById('veri').textContent);
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SEC=[['kraken','Kraken doğru'],['fable','Fable doğru'],['ikisi','İkisi de doğru'],['hicbiri','İkisi de yanlış']];
+const LS='yazma-kontrol-v1';
+let yerel={};try{yerel=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){}
+const isaret={...yerel};           // id -> {secim, duzeltme, ad, zaman}
+let db=null,col=null,yazilabilir=true,filtre='hepsi';
+const kayit=()=>{try{localStorage.setItem(LS,JSON.stringify(isaret))}catch(e){}};
+try{$('ad').value=localStorage.getItem(LS+'-ad')||''}catch(e){}
+$('ad').addEventListener('change',()=>{try{localStorage.setItem(LS+'-ad',$('ad').value.trim())}catch(e){}});
+const sinif=v=>v==null?'d':v>=80?'y':v>=50?'o':'d';
+const eserAd=Object.fromEntries(V.eserler.map(e=>[e.k,e]));
+$('toplam').textContent=V.satir.length;
+$('eserDug').outerHTML=V.eserler.map(e=>`<button data-f="${esc(e.k)}" aria-pressed="false">${esc(e.hat)}</button>`).join('');
+
+$('liste').innerHTML=V.eserler.map(e=>`<section data-k="${esc(e.k)}"><h2>${esc(e.hat)}<small>${esc(e.eser)}</small></h2>`+
+ V.satir.filter(s=>s.k===e.k).map(s=>`<div class="s" id="s-${esc(s.id)}" data-id="${esc(s.id)}">
+<div class="ust"><b>Satır ${esc(s.id.split('_').pop())}</b><span class="p ${sinif(s.g)}">Fable güveni ${esc(s.g)}</span><span class="p ${sinif(s.u)}">Uyum %${s.u==null?'–':esc(s.u)}</span></div>
+<div class="resim"><img src="img/${esc(s.id)}.jpg" width="${s.w}" height="${s.h}" alt="Satır görüntüsü ${esc(s.id)}" loading="lazy"></div>
+<div class="ok"><span>Kraken</span><div class="ar">${esc(s.kr)||'<i style="font-size:14px">(boş)</i>'}</div><span>Fable 5.2</span><div class="ar">${esc(s.fb)}</div></div>
+${s.n?`<div class="not">Fable notu: ${esc(s.n)}</div>`:''}
+<div class="sec" role="group" aria-label="Doğru olan okuma">${SEC.map(([v,t])=>`<button data-v="${v}" aria-pressed="false">${t}</button>`).join('')}</div>
+<div class="duz"><label for="d-${esc(s.id)}">Doğru metin (düzeltme)</label><textarea id="d-${esc(s.id)}" dir="rtl" lang="ota"></textarea></div>
+<div class="kim"></div>
+</div>`).join('')+`</section>`).join('');
+
+function ciz(id){
+ const el=$('s-'+id);if(!el)return;const m=isaret[id]||{};
+ el.querySelectorAll('.sec button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===m.secim)));
+ el.classList.toggle('isaretli',!!m.secim);
+ const ta=el.querySelector('textarea'),acik=!!m.secim&&m.secim!=='ikisi'||!!m.duzeltme;
+ el.querySelector('.duz').classList.toggle('acik',acik);
+ if(document.activeElement!==ta&&!(id in taslak))ta.value=m.duzeltme||'';
+ el.querySelector('.kim').textContent=m.zaman?`Kaydedildi${m.ad?' · '+m.ad:''} · ${new Date(m.zaman).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`:'';
+}
+function ozet(){
+ const c={kraken:0,fable:0,ikisi:0,hicbiri:0};let n=0;
+ for(const s of V.satir){const v=isaret[s.id]?.secim;if(v in c){c[v]++;n++}}
+ $('sayi').textContent=n;$('cubuk').style.width=(100*n/V.satir.length)+'%';
+ for(const k in c)$('c-'+k).textContent=c[k];
+}
+function gorunum(){
+ document.querySelectorAll('#filtre button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===filtre)));
+ document.querySelectorAll('section[data-k]').forEach(sec=>{
+  let gor=0;sec.querySelectorAll('.s').forEach(el=>{const g=filtre==='hepsi'||filtre===sec.dataset.k||filtre==='bos'&&!isaret[el.dataset.id]?.secim;el.hidden=!g;gor+=g});
+  sec.hidden=!gor;
+ });
+}
+const taslak={};
+function durum(t,uyari){$('durum').textContent=t;$('durum').classList.toggle('uyari',!!uyari)}
+const sira={};
+async function yaz(id){
+ const m=isaret[id];kayit();if(!col||!yazilabilir)return;
+ const once=sira[id]||Promise.resolve();
+ sira[id]=once.then(()=>col.doc(id).set({secim:m.secim||'',duzeltme:m.duzeltme||'',ad:m.ad||'',zaman:m.zaman})).catch(e=>{
+  yazilabilir=false;durum('Bu sayfaya kaydetme izniniz yok. İşaretleriniz bu tarayıcıda saklanıyor; bitince aşağıdaki "Sonuçları kopyala" düğmesiyle kopyalayıp gönderin.',true)});
+}
+function degis(id,alan,deger){
+ const m={...(isaret[id]||{})};m[alan]=deger;m.ad=$('ad').value.trim();m.zaman=Date.now();isaret[id]=m;
+ ciz(id);ozet();yaz(id);
+}
+$('liste').addEventListener('click',e=>{
+ const b=e.target.closest('.sec button');if(!b)return;const id=b.closest('.s').dataset.id;
+ degis(id,'secim',isaret[id]?.secim===b.dataset.v?'':b.dataset.v);
+ if(filtre==='bos')setTimeout(gorunum,600);
+});
+const zam={};
+$('liste').addEventListener('input',e=>{
+ const ta=e.target.closest('textarea');if(!ta)return;const id=ta.closest('.s').dataset.id;taslak[id]=ta.value;
+ window.claude?.hot?.snapshot?.(()=>({taslak}));
+ clearTimeout(zam[id]);zam[id]=setTimeout(()=>{const v=taslak[id];delete taslak[id];if(v!==(isaret[id]?.duzeltme||''))degis(id,'duzeltme',v)},900);
+});
+$('liste').addEventListener('focusout',e=>{
+ const ta=e.target.closest('textarea');if(!ta)return;const id=ta.closest('.s').dataset.id;
+ if(id in taslak){clearTimeout(zam[id]);const v=taslak[id];delete taslak[id];if(v!==(isaret[id]?.duzeltme||''))degis(id,'duzeltme',v)}
+});
+$('filtre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filtre=b.dataset.f;gorunum()});
+$('kopya').addEventListener('click',async()=>{
+ const ad=Object.fromEntries(SEC);
+ const satirlar=['satır\that\tdoğru olan\tdüzeltme\tişaretleyen',...V.satir.filter(s=>isaret[s.id]?.secim||isaret[s.id]?.duzeltme).map(s=>{const m=isaret[s.id];return [s.id,eserAd[s.k].hat,ad[m.secim]||'',(m.duzeltme||'').replace(/\s+/g,' '),m.ad||''].join('\t')})];
+ try{await navigator.clipboard.writeText(satirlar.join('\n'));$('kopyaBilgi').textContent=`${satirlar.length-1} satır kopyalandı. Şimdi mesaja yapıştırabilirsiniz.`}
+ catch(e){$('kopyaBilgi').textContent='Kopyalama izin verilmedi. Tarayıcınız panoya erişime izin vermiyor.'}
+});
+V.satir.forEach(s=>ciz(s.id));ozet();gorunum();
+
+const bas=d=>{if(d?.taslak)for(const[id,v]of Object.entries(d.taslak)){const ta=$('d-'+id);if(ta){ta.value=v;taslak[id]=v;ta.closest('.duz').classList.add('acik')}}};
+window.claude?.hot?.ready?window.claude.hot.ready(bas):bas(window.claude?.hot?.data??{});
+
+const sure=setTimeout(()=>{if(!col)durum('Ortak kayda ulaşılamadı. İşaretleriniz bu tarayıcıda saklanıyor; bitince "Sonuçları kopyala" ile gönderin.',true)},10000);
+(async()=>{
+ try{db=await window.claude?.use?.('db')}catch(e){db=null}
+ clearTimeout(sure);
+ if(!db){durum('Ortak kayıt bu görünümde kullanılamıyor (giriş yapılmamış olabilir). İşaretleriniz bu tarayıcıda saklanıyor; bitince "Sonuçları kopyala" ile gönderin.',true);return}
+ col=db.collection('isaretler');
+ col.onSnapshot(snap=>{
+  for(const d of snap.docs){const x=d.data();const id=d.id;const yer=isaret[id];
+   if(!yer||(x.zaman||0)>=(yer.zaman||0)){isaret[id]={secim:x.secim||'',duzeltme:x.duzeltme||'',ad:x.ad||'',zaman:x.zaman||0};ciz(id)}}
+  // bu tarayıcıda olup ortak kayıtta olmayan veya daha yeni işaretleri gönder
+  if(!snap.metadata?.fromCache)for(const id in isaret){const d=snap.docs.find(z=>z.id===id);if(V.satir.some(s=>s.id===id)&&(!d||(d.data().zaman||0)<(isaret[id].zaman||0)))yaz(id)}
+  kayit();ozet();if(filtre==='bos')gorunum();
+  if(yazilabilir)durum('Canlı: işaretler ortak kayda yazılıyor; başka biri işaretledikçe burada da görünür.');
+ },e=>durum('Ortak kayıt okunamadı. İşaretleriniz bu tarayıcıda saklanıyor; bitince "Sonuçları kopyala" ile gönderin.',true));
+})();
+}
+</script>
+</body>
+</html>
