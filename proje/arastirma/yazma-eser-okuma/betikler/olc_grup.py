@@ -21,7 +21,7 @@ for d in sorted(glob.glob(kok + '/*/')):
     for gt in glob.glob(d + '*.gt.txt'):
         pr = gt[:-7] + suf
         if not os.path.exists(pr): continue
-        g = open(gt, encoding='utf-8').read().strip(); p = open(pr, encoding='utf-8').read().strip()[::-1]
+        g = open(gt, encoding='utf-8').read().strip(); p = open(pr, encoding='utf-8').read().strip(); p = p if (len(sys.argv) > 3 and sys.argv[3] == 'duz') else p[::-1]
         if not g: continue
         g0 = ' '.join(unicodedata.normalize('NFC', g).split()); p0 = ' '.join(unicodedata.normalize('NFC', p).split())
         t['ham'][0] += ed(p0, g0); t['ham'][1] += len(g0)
