@@ -82,6 +82,7 @@ h2 small{display:block;font-size:14px;color:var(--soft);font-weight:500}
 <button id="kopya">Sonuçları kopyala</button>
 <span id="kopyaBilgi">Tüm işaretleri tablo olarak panoya kopyalar; e-postaya ya da mesaja yapıştırabilirsiniz.</span>
 </div>
+<textarea id="sonuc" hidden readonly rows="8" style="width:100%;margin-top:10px;font-size:14px" aria-label="Sonuçlar"></textarea>
 <p class="not">Puanlar: "Fable güveni", Fable'ın kendi okumasına verdiği puan (0–100). "Uyum", iki okumanın harf harf ne kadar örtüştüğü (hareke ve yazım farkları sayılmadı). Fable metninde [?] okunamayan, {…} tahmin edilen kelime demektir. Yazmalar McGill Üniversitesi Kütüphanesi'nin archive.org'daki dijital koleksiyonundan alındı.</p>
 </div></main>
 <script id="veri" type="application/json">__VERI__</script>
@@ -169,7 +170,7 @@ $('kopya').addEventListener('click',async()=>{
  const ad=Object.fromEntries(SEC);
  const satirlar=['satır\that\tdoğru olan\tdüzeltme\tişaretleyen',...V.satir.filter(s=>isaret[s.id]?.secim||isaret[s.id]?.duzeltme).map(s=>{const m=isaret[s.id];return [s.id,eserAd[s.k].hat,ad[m.secim]||'',(m.duzeltme||'').replace(/\s+/g,' '),m.ad||''].join('\t')})];
  try{await navigator.clipboard.writeText(satirlar.join('\n'));$('kopyaBilgi').textContent=`${satirlar.length-1} satır kopyalandı. Şimdi mesaja yapıştırabilirsiniz.`}
- catch(e){$('kopyaBilgi').textContent='Kopyalama izin verilmedi. Tarayıcınız panoya erişime izin vermiyor.'}
+ catch(e){const t=$('sonuc');t.value=satirlar.join('\n');t.hidden=false;t.focus();t.select();$('kopyaBilgi').textContent='Tarayıcınız otomatik kopyalamaya izin vermedi. Sonuçlar aşağıdaki kutuda: kutunun içine basılı tutup ya da Ctrl+A ile hepsini seçin, kopyalayın ve mesaja yapıştırın.'}
 });
 V.satir.forEach(s=>ciz(s.id));ozet();gorunum();
 
