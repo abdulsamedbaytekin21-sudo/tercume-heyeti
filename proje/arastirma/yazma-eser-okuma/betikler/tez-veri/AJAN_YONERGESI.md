@@ -15,7 +15,7 @@ Emin olmadığın satırı atla.
   dizin vardır. Çeviriyazılı metinde çoğu tezde varak işaretleri bulunur (`[12a]`, `(12b)`, `12a` gibi).
 
 Başka klasörlere bakma, başka dosya okuma, OCR ya da başka bir okuma aracı çalıştırma. Görüntüleri Read aracıyla aç. Bir satırı daha iri görmek
-için resmi PIL ile büyütüp (yalnız yeniden boyutlandırma) geçici klasöre kaydedip açabilirsin; bunun dışında görüntü işleme yapma.
+için resmi PIL ile büyütüp (yalnız yeniden boyutlandırma) yalnız kendi geçici klasörüne (/tmp/ajan_TEZNO/ — başka ajanlarla ortak klasör kullanma) kaydedip açabilirsin; bunun dışında görüntü işleme yapma.
 Sayfa baş aşağı ya da yan yatmış görünüyorsa hiçbir satırı etiketleme; o sayfa için `{"sayfa":"<SAYFA>","durum":"bulunamadi","not":"ters"}` yaz.
 
 ## Her sayfa için yapılacak iş

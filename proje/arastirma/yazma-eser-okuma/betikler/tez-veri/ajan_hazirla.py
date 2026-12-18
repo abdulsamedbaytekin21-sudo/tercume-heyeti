@@ -30,18 +30,40 @@ def sira_geo(L,W=None,satir_once=False):
     H=sorted(l['y1']-l['y0'] for l in genis)[len(genis)//2]
     ana=[l for l in L if (l['y1']-l['y0'])>=0.4*H and (l['x1']-l['x0'])>=0.06*Wm]
     ana.sort(key=lambda l:(l['y0']+l['y1'])/2); sira=[]
+    def ayrac(S):
+        en_iyi=None
+        for c in range(int(0.35*W),int(0.65*W),max(1,W//100)):
+            kesen=sum(1 for r in S if r['x0']<c<r['x1']); sag=sum(1 for r in S if r['x0']>=c); sol=sum(1 for r in S if r['x1']<=c)
+            if sag>=3 and sol>=3 and kesen<=0.1*len(S) and (en_iyi is None or kesen<en_iyi[0]): en_iyi=(kesen,c)
+        return en_iyi[1] if en_iyi else None
+    c0=ayrac(ana); sinir=0.02*W if satir_once else 0.08*W      # aynı sütundaki kopuk satır parçaları birleştirilir; şiirde mısralar ayrı kalır
     for l in ana:
         for s in sira[-4:]:
             ort=min(l['y1'],s['y1'])-max(l['y0'],s['y0']); kisa=min(l['y1']-l['y0'],s['y1']-s['y0'])
             bosluk=max(l['x0'],s['x0'])-min(l['x1'],s['x1'])
-            if ort>=0.6*kisa and 0<=bosluk<0.02*W:
+            karsi=c0 is not None and ((l['x0']+l['x1'])/2-c0)*((s['x0']+s['x1'])/2-c0)<0
+            if ort>=0.6*kisa and -0.01*W<=bosluk<sinir and not karsi:
                 s['P']+=l['P']; s['x0']=min(s['x0'],l['x0']); s['x1']=max(s['x1'],l['x1']); s['y0']=min(s['y0'],l['y0']); s['y1']=max(s['y1'],l['y1']); break
         else: sira.append(dict(l,P=list(l['P'])))
-    # iki sütun / karşılıklı iki sayfa var mı? ortadaki bir düşey çizgiyi neredeyse hiçbir satır kesmiyorsa evet
-    en_iyi=None
-    for c in range(int(0.35*W),int(0.65*W),max(1,W//100)):
-        kesen=sum(1 for r in sira if r['x0']<c<r['x1']); sag=sum(1 for r in sira if r['x0']>=c); sol=sum(1 for r in sira if r['x1']<=c)
-        if sag>=3 and sol>=3 and kesen<=0.1*len(sira) and (en_iyi is None or kesen<en_iyi[0]): en_iyi=(kesen,c)
+    c=ayrac(sira); en_iyi=(0,c) if c is not None else None
+    # düzyazıda satırlar iki yana yaslıdır: kesicinin kısa bıraktığı satır uçlarını sütunun ortak kenarına kadar uzat
+    if not satir_once:
+        for grup in ([[r for r in sira if (r['x0']+r['x1'])/2>=c],[r for r in sira if (r['x0']+r['x1'])/2<c]] if c is not None else [sira]):
+            if len(grup)<5: continue
+            me=sorted(r['x1']-r['x0'] for r in grup)[len(grup)//2]; g=[r for r in grup if r['x1']-r['x0']>=0.6*me]
+            if len(g)<5: continue
+            X0=sorted(r['x0'] for r in g)[int(len(g)*0.15)]; X1=sorted(r['x1'] for r in g)[int(len(g)*0.85)]
+            for r in g:
+                if r['x1']-r['x0']<0.75*(X1-X0): continue
+                en=r['x1']-r['x0']
+                for uc,X in ((min,X0),(max,X1)):
+                    xs=uc(x for P in r['P'] for x,y in P); fark=(xs-X) if uc is min else (X-xs)
+                    if not 0.01*en<fark<0.15*en: continue
+                    ys=[y for P in r['P'] for x,y in P if abs(x-xs)<=0.06*en+2]
+                    if not ys: continue
+                    a,b=(X,xs+2) if uc is min else (xs-2,X)
+                    a,b=int(a),int(b); r['P']=r['P']+[[(a,min(ys)),(b,min(ys)),(b,max(ys)),(a,max(ys))]]
+                    r['x0']=min(r['x0'],a); r['x1']=max(r['x1'],b)
     if en_iyi and not satir_once:
         c=en_iyi[1]; sagdaki=[r for r in sira if (r['x0']+r['x1'])/2>=c]; soldaki=[r for r in sira if (r['x0']+r['x1'])/2<c]
         sira=sorted(sagdaki,key=lambda r:(r['y0']+r['y1'])/2)+sorted(soldaki,key=lambda r:(r['y0']+r['y1'])/2)
@@ -50,9 +72,13 @@ def sira_geo(L,W=None,satir_once=False):
     return sira
 def kes(im,r,pay=6):
     """Satırı çokgenine göre kes: çokgen dışı, sayfanın kâğıt rengiyle doldurulur (komşu satırların taşması görünmesin)."""
-    W,H=im.size; k=(max(r['x0']-pay,0),max(r['y0']-pay,0),min(r['x1']+pay,W),min(r['y1']+pay,H))
+    W,H=im.size; yan=max(pay,int(0.035*(r['x1']-r['x0'])))      # satır uçlarında kesicinin dışarıda bıraktığı harf/kelime için yanlara pay
+    k=(max(r['x0']-yan,0),max(r['y0']-pay,0),min(r['x1']+yan,W),min(r['y1']+pay,H))
     c=im.crop(k); m=Image.new('L',c.size,0); d=ImageDraw.Draw(m)
     for P in r['P']: d.polygon([(x-k[0],y-k[1]) for x,y in P],fill=255)
+    for uc in (min,max):                                         # her uçta, çokgenin o uçtaki yüksekliği kadar bir şerit de açık kalsın
+        xs=uc(x for P in r['P'] for x,y in P); ys=[y for P in r['P'] for x,y in P if abs(x-xs)<=0.06*(r['x1']-r['x0'])+2]
+        if ys: d.rectangle([min(xs,xs-yan if uc is min else xs)-k[0],min(ys)-k[1],max(xs,xs+yan if uc is max else xs)-k[0],max(ys)-k[1]],fill=255)
     m=m.filter(ImageFilter.MaxFilter(2*pay+1))
     kucuk=c.resize((8,8)).convert('L'); px=sorted(c.resize((16,16)).getdata(),key=lambda p:sum(p)); zemin=px[int(len(px)*0.8)]
     bg=Image.new('RGB',c.size,zemin); bg.paste(c,(0,0),m); return bg,k
@@ -103,4 +129,4 @@ def main():
             sh.save(f'{A}/serit_{sayfa}_{n//8+1}.png')
         print(sayfa,len(R),'kutu')
     json.dump(KUTU,open(f'{A}/kutular.json','w'))
-main()
+if __name__=='__main__': main()

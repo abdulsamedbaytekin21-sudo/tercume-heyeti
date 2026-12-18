@@ -15,7 +15,14 @@ def etiket(s):
     s=unicodedata.normalize('NFC',s); s=HAR.sub('',s).replace('ک','ك').replace('ی','ي')
     s=re.sub(r'[^\u0621-\u063A\u0641-\u064A\u0660-\u0669\u067E\u0686\u0698\u06AD\u06AF\u06C0\u06D5 ]','',s)
     s=re.sub(r'ي(?=\s|$)','ى',s); return re.sub(r'\s+',' ',s).strip()
-def duz(s): return re.sub(r'\s+',' ',re.sub(r'[^\w\s]|\d',' ',unicodedata.normalize('NFC',s).lower())).strip()
+ARA=re.compile(r'[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFF]+')
+def duz(s): return re.sub(r'\s+',' ',re.sub(r'[^\w\s]|\d',' ',ARA.sub(' ',unicodedata.normalize('NFC',s)).lower())).strip()
+def isk_karma(lat):
+    """Latin okunuşun iskeleti; tez ayet/hadis gibi yerleri Arap harfiyle vermişse o parçalar Arap iskeletiyle alınır"""
+    out=[]; i=0
+    for m in ARA.finditer(lat):
+        out.append(isk_lat(lat[i:m.start()])); out.append(isk_ara(etiket(m.group()))); i=m.end()
+    out.append(isk_lat(lat[i:])); return ''.join(out).replace(' ','')
 def knorm(s): return re.sub(r'\s+','',HAR.sub('',s).replace('ک','ك').replace('ی','ي').replace('ى','ي'))
 def kraken_metin(xml):
     """çokgen (ilk nokta dizisi) → Kraken ham okuması"""
@@ -81,7 +88,7 @@ for tez in tezler:
             lat=r.get('latin','') or ''; a=etiket(r.get('arap','') or '')
             if len(a)<3 or len(duz(lat))<3: neden.append('bos')
             # 2 iç tutarlık
-            ic=LV.normalized_similarity(isk_lat(lat).replace(' ',''),isk_ara(a).replace(' ','')) if a and lat else 0
+            ic=LV.normalized_similarity(isk_karma(lat),isk_ara(a).replace(' ','')) if a and lat else 0
             if ic<0.62: neden.append('ic_tutarsiz')
             # 3 tezde var mı (sayfanın bölgesinde), sırası doğru mu
             sk=yerel[si][0]
@@ -94,7 +101,7 @@ for tez in tezler:
                 kt=' '.join(t for P,t in sorted(parca,key=lambda q:-max(x for x,y in q[0])))
                 if len(knorm(kt))>=5: ku=LV.normalized_similarity(knorm(a),knorm(kt))
             hz=None; yc=(kutu[1]+kutu[3])/2
-            ad_=[d for d in HZ.get(sayfa,[]) if d['kutu'][1]<=yc<=d['kutu'][3]]
+            ad_=[d for d in HZ.get(sayfa,[]) if d['kutu'][1]<=yc<=d['kutu'][3] and min(kutu[2],d['kutu'][2])-max(kutu[0],d['kutu'][0])>=0.7*max(kutu[2]-kutu[0],d['kutu'][2]-d['kutu'][0])]
             if ad_:
                 d=min(ad_,key=lambda d:abs((d['kutu'][1]+d['kutu'][3])/2-yc)); hz=round(LV.normalized_similarity(duz(lat),duz(d['latin'])),2)
             w=kutu[2]-kutu[0]; h=kutu[3]-kutu[1]
