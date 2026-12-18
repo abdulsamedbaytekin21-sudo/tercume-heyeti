@@ -42,6 +42,7 @@ log(len(T),'tezde sayfa var')
 Y={}
 for t in T:
     if durum(t).get('asama'): continue
+    if t in MAN and not MAN[t].get('qualified'): durum(t,asama='kaldi',neden='nitelikli değil'); continue
     P=sayfalar(t); var=[p for p in P if os.path.exists(p[:-4]+'.xml')]
     Y[t]=var[:6] if len(var)>=3 else [P[int(len(P)*o)] for o in (0.2,0.5,0.8)] if len(P)>=3 else P
 kraken(sorted({p for L in Y.values() for p in L}),'yoklama')
@@ -57,7 +58,7 @@ for t in T:
     if d.get('asama')!='yon_dene': continue
     m=MAN.get(t,{}); tk=json.load(open(f'{K}/{t}/tipki.json'))
     w,h=(tk.get('ornek_boyut') or [[0,0]])[0]
-    if not (m.get('rotated_90') or (m.get('spread') and h>w)): durum(t,asama='kaldi',neden='metne uymadı'); continue
+    if not m.get('qualified'): durum(t,asama='kaldi',neden='metne uymadı'); continue
     S=[p for r in tk['araliklar'] for p in range(r[0],r[1]+1)]; p=S[len(S)//2]
     for don in (90,270):
         subprocess.run(['python3',f'{B}/sayfa_cikar.py',t,str(p),str(p),'--don',str(don),'--hedef',f'yon{don}'],capture_output=True)

@@ -48,6 +48,8 @@ def main():
     S=sayfalar(a.tez,a.bas,a.bit)
     ham='\n'.join(S)
     eski=eski_font_mu(ham)
+    if ham.count('Ģ')>len(ham)*0.002:      # bozuk Türkçe kodlaması (ş→Ģ, Ş→ġ, İ→Ġ)
+        S=[x.replace('Ģ','ş').replace('ġ','Ş').replace('Ġ','İ') for x in S]
     S=[dipnot_kes(duzelt(s) if eski else s) for s in S]
     t='\n'.join(S)
     kok=f'/home/user/veri/tezveri/{a.tez}'; os.makedirs(kok,exist_ok=True)

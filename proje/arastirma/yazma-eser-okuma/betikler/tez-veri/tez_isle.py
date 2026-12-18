@@ -26,7 +26,7 @@ def hizala(tez):
     try: R=[json.loads(l) for l in open(f'{kok}/hizali.jsonl')]
     except Exception: R=[]
     bz=sorted(r['benzerlik'] for r in R)
-    if len(R)>=30 and bz[len(bz)//2]>=0.45:
+    if os.environ.get('IKINCI') and len(R)>=30 and bz[len(bz)//2]>=0.45:   # ikinci okuma yalnız istenirse (eşleştirme artık alt ajanlarda)
         subprocess.run([PY,f'{B}/satir_oku.py',tez],capture_output=True,text=True)
         r3=subprocess.run([PY,f'{B}/hizala.py',tez],capture_output=True,text=True); print(r3.stdout.strip(),r3.stderr.strip()[-300:])
 if __name__=='__main__':
