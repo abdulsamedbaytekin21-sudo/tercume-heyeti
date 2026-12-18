@@ -128,3 +128,32 @@ sayım notları burada.
 - Eğitimden önce (kraken-ppocrv6-medium, harekesiz ölçü): nesih %84,5 · harekeli nesih %87,1 · talik %75,5
 - Eğik yazılmış satırlar eğitime ve ölçüme girmeden önce düzleştiriliyor (`duzelt.py`); talik sınamasında bu tek başına %63,4 → %75,5 fark etti.
 - Kaggle defteri ve yönerge: `kaggle/osmanlica-nesih-talik.ipynb`, `kaggle/KAGGLE_NASIL.md`
+
+## İlk Kaggle eğitimi (18 Aralık 2026): nesih + talik denemesi
+
+Kraken ppocrv6-medium, 2.117 eğitim + 176 doğrulama satırı, 25 tur, yığın 8, T4; 272 dk. En iyi doğrulama 0,8403.
+
+Tez yazmaları (eğitimde görülmeyen hattatlar, doğru harf %):
+
+| Küme | Satır | Önce | Sonra |
+|---|---|---|---|
+| harekeli nesih | 179 | 87,1 | 90,6 |
+| nesih | 180 | 84,5 | 88,7 |
+| talik | 168 | 75,5 | 82,3 |
+| divanî (eğitimde yok) | 130 | 26,5 | 42,7 |
+| nestalik (eğitimde yok) | 339 | 63,0 | 71,5 |
+| rik'a (eğitimde yok) | 359 | 64,3 | 71,9 |
+| şikeste (eğitimde yok) | 62 | 61,1 | 70,8 |
+
+Kütüphane yazmaları (harekesiz, yazım birleştirilmiş karşılaştırma; önce → sonra):
+BnF 984 69,1 → 66,4; Gotha 91,4 → 89,1; Leipzig 90,5 → 82,8; McGill 91,4 → 83,1;
+Diez 67 86,7 → 89,9; Diez 95 88,9 → 92,9; Schoemann 85,2 → 85,2.
+
+Teşhis:
+- Schoemann'daki ham düşüş (72,9 → 64,2) tümüyle hareke kaynaklı; harekesiz karşılaştırmada fark yok.
+- McGill (Arapça metin) gerçek gerileme: model Arapça kelimeleri bozuyor, harf atlıyor.
+- Leipzig'deki düşüşün çoğu çok kısa satırlardan oluşan tek sayfadan: yeni model 64 kısa satırın 30'unu boş bırakıyor (temel 13).
+- Osmanlı Türkçesi yazmalarda (Diez 67, 95) gerçek kazanç var.
+- Sonuç: dar veriyle (tez taraması, çoğu Osmanlıca, tam satır) eğitim, modelin Arapça ve kısa satır becerisini kısmen unutturdu. Sonraki eğitimde açık veri setlerinden Arapça/Farsça satırlar karıştırılmalı ve doğrulama kümesi karma olmalı.
+
+Kaggle'da karşılaşılan sorunlar: kraken 7.3 ile hazır transformers paketi çakışması (kaldırıldı), yığın 16'da ekran kartı belleği yetmedi (8'e indirildi, otomatik yarılama eklendi).
